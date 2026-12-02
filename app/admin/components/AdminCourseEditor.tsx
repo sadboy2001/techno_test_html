@@ -367,11 +367,8 @@ export default function AdminCourseEditor() {
   const parentCourses = courses.filter(c => !c.parentId)
   const childCourses = courses.filter(c => c.parentId)
 
-  // When a parent is selected, show its levels as tabs
-  const activeParent = parentCourses.find(c => c.id === selectedCourseId)
-  const isParentSelected = !!activeParent
-  const activeLevels = isParentSelected ? childCourses.filter(c => c.parentId === selectedCourseId) : []
-  const singleCourse = !isParentSelected ? courses.find(c => c.id === selectedCourseId) : null
+  const selectedCourse = parentCourses.find(c => c.id === selectedCourseId)
+  const activeLevels = childCourses.filter(c => c.parentId === selectedCourseId)
 
   // For parent courses: which level tab is active
   const [activeLevelId, setActiveLevelId] = useState<string | null>(null)
@@ -382,10 +379,10 @@ export default function AdminCourseEditor() {
   const activeLevel = activeLevels.find(c => c.id === activeLevelId)
 
   // The actual course being edited
-  const editedCourse = isParentSelected ? activeLevel : singleCourse
+  const editedCourse = activeLevels.length > 0 ? activeLevel : selectedCourse
 
   useEffect(() => {
-    if (isParentSelected && activeLevels.length > 0 && !activeLevelId) {
+    if (activeLevels.length > 0 && !activeLevel) {
       setActiveLevelId(activeLevels[0].id)
     }
   }, [selectedCourseId, activeLevels])
